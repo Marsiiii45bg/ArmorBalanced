@@ -13,6 +13,7 @@ import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,6 +30,12 @@ public abstract class ItemMixin {
     @Shadow
     @Final
     protected static UUID ATTACK_SPEED_MODIFIER_ID;
+
+    @Unique
+    private static final double[] DAMAGE_DELTAS = {-1.0, -0.5, 0.0, 0.5, 1.0};
+
+    @Unique
+    private static final double[] SPEED_DELTAS = {-0.2, -0.15, -0.1, -0.05, 0.0, 0.05, 0.1, 0.15, 0.2};
 
     @Inject(method = "onCraft", at = @At("TAIL"))
     private void armorcraft$randomizeWeaponStats(ItemStack stack, World world, PlayerEntity player, CallbackInfo ci) {
@@ -47,11 +54,11 @@ public abstract class ItemMixin {
             baseSpeed += mod.getValue();
         }
 
-        int damageStep = world.random.nextInt(5) - 2; // -2, -1, 0, +1, +2 -> шаг 0.5 (от -1.0 до +1.0)
-        double finalDamage = Math.max(0.5, baseDamage + damageStep * 0.5);
+        double damageDelta = DAMAGE_DELTAS[world.random.nextInt(DAMAGE_DELTAS.length)];
+        double finalDamage = Math.max(0.5, baseDamage + damageDelta);
 
-        int speedStep = world.random.nextInt(7) - 3; // шаг 0.05 (от -0.15 до +0.15)
-        double finalSpeed = baseSpeed + speedStep * 0.05;
+        double speedDelta = SPEED_DELTAS[world.random.nextInt(SPEED_DELTAS.length)];
+        double finalSpeed = baseSpeed + speedDelta;
 
         stack.addAttributeModifier(
                 EntityAttributes.GENERIC_ATTACK_DAMAGE,
