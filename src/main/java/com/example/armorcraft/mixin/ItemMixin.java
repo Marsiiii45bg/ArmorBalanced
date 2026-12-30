@@ -9,6 +9,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ToolItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,31 +45,37 @@ public abstract class ItemMixin {
         if (stack.hasNbt() && stack.getNbt().contains("AttributeModifiers", 9)) return;
 
         Multimap<EntityAttribute, EntityAttributeModifier> defaults = stack.getItem().getAttributeModifiers(EquipmentSlot.MAINHAND);
-        double baseDamage = 0.0;
-        double baseSpeed = 0.0;
+        double baseDamageMod = 0.0;
+        double baseSpeedMod = 0.0;
 
         for (EntityAttributeModifier mod : defaults.get(EntityAttributes.GENERIC_ATTACK_DAMAGE)) {
-            baseDamage += mod.getValue();
+            baseDamageMod += mod.getValue();
         }
         for (EntityAttributeModifier mod : defaults.get(EntityAttributes.GENERIC_ATTACK_SPEED)) {
-            baseSpeed += mod.getValue();
+            baseSpeedMod += mod.getValue();
         }
 
         double damageDelta = DAMAGE_DELTAS[world.random.nextInt(DAMAGE_DELTAS.length)];
-        double finalDamage = Math.max(0.5, baseDamage + damageDelta);
+        double finalDamageMod = Math.max(-0.5, baseDamageMod + damageDelta);
 
         double speedDelta = SPEED_DELTAS[world.random.nextInt(SPEED_DELTAS.length)];
-        double finalSpeed = baseSpeed + speedDelta;
+        double finalSpeedMod = baseSpeedMod + speedDelta;
 
         stack.addAttributeModifier(
                 EntityAttributes.GENERIC_ATTACK_DAMAGE,
-                new EntityAttributeModifier(ATTACK_DAMAGE_MODIFIER_ID, "Weapon modifier", finalDamage, EntityAttributeModifier.Operation.ADDITION),
+                new EntityAttributeModifier(ATTACK_DAMAGE_MODIFIER_ID, "Weapon modifier", finalDamageMod, EntityAttributeModifier.Operation.ADDITION),
                 EquipmentSlot.MAINHAND
         );
         stack.addAttributeModifier(
                 EntityAttributes.GENERIC_ATTACK_SPEED,
-                new EntityAttributeModifier(ATTACK_SPEED_MODIFIER_ID, "Weapon modifier", finalSpeed, EntityAttributeModifier.Operation.ADDITION),
+                new EntityAttributeModifier(ATTACK_SPEED_MODIFIER_ID, "Weapon modifier", finalSpeedMod, EntityAttributeModifier.Operation.ADDITION),
                 EquipmentSlot.MAINHAND
         );
+
+        NbtCompound nbt = stack.getOrCreateNbt();
+        nbt.putDouble("armorcraft_total_dmg", 1.0 + finalDamageMod);
+        nbt.putDouble("armorcraft_dmg_delta", damageDelta);
+        nbt.putDouble("armorcraft_total_spd", 4.0 + finalSpeedMod);
+        nbt.putDouble("armorcraft_spd_delta", speedDelta);
     }
 }
