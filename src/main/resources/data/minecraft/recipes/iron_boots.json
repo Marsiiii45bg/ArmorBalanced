@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IUI",
+    "I I"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "U": { "item": "minecraft:allium" }
+  },
+  "result": {
+    "item": "minecraft:iron_boots"
+  }
+}
