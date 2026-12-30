@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "armorcraft",
+  "version": "${version}",
+  "name": "Armor Craft Overhaul",
+  "description": "Custom armor set bonuses, crafting recipes, random weapon stats and in-game guide.",
+  "authors": [
+    "Player"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "armorcraft.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
