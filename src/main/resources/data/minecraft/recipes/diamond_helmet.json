@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DED",
+    "D D"
+  ],
+  "key": {
+    "D": { "item": "minecraft:diamond" },
+    "E": { "item": "minecraft:enchanted_golden_apple" }
+  },
+  "result": {
+    "item": "minecraft:diamond_helmet"
+  }
+}
